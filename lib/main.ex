@@ -3,6 +3,8 @@ defmodule Hexpds.Application do
 
   @impl Application
   def start(_type, _args) do
+    :ets.new(:appview_url_cache, [:set, :public, :named_table, {:read_concurrency, true}])
+
     Hexpds.Database.Mnesia.create_tables()
     
     :syn.add_node_to_scopes([:firehose])
