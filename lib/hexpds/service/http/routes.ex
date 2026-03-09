@@ -50,7 +50,6 @@ defmodule Hexpds.Http.Routes do
 
   XRPC.query _, "com.atproto.server.describeServer", _, _ do
     domain = Application.get_env(:hexpds, :pds_host)
-
     {200,
      %{
        # These will all change, obviously
@@ -59,10 +58,7 @@ defmodule Hexpds.Http.Routes do
      }}
   end
 
-  XRPC.query _,
-             "com.atproto.sync.subscribeRepos",
-             _params_for_backfilling_to_implement_at_some_point,
-             _ do
+  XRPC.query _, "com.atproto.sync.subscribeRepos", _params_for_backfilling_to_implement_at_some_point, _ do
     {200, {:websock, {Hexpds.Firehose.Websocket, [], timeout: :infinity}}}
   end
 

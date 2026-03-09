@@ -24,64 +24,50 @@ defmodule Hexpds.User.Sqlite.Migrations do
       add(:block_cid, :string, primary_key: true, null: false)
       add(:block_value, :binary, null: false)
 
-      # Maybe will be helpful if we do special sync APIs
-      timestamps()
+      timestamps() # Maybe will be helpful if we do special sync APIs
     end
   end
 
   migration CommitsAndRecords do
     create table(:commits) do
-      add(:seq, :integer, primary_key: true, null: false)
-      add(:cid, :string, null: false)
+      add :seq, :integer, primary_key: true, null: false
+      add :cid, :string, null: false
 
-      # Probably not strictly necessary, but why not? Better safe than sorry, can easily remove later
-      timestamps()
+      timestamps() # Probably not strictly necessary, but why not? Better safe than sorry, can easily remove later
     end
-
     create table(:records) do
-      add(:record_path, :text, primary_key: true, null: false)
-      add(:collection, :string, null: false)
-      add(:record_cid, :string, null: false)
+      add :record_path, :text, primary_key: true, null: false
+      add :collection, :string, null: false
+      add :record_cid, :string, null: false
 
-      # Will help with sorting for e.g. listRecords
-      timestamps()
+      timestamps() # Will help with sorting for e.g. listRecords
     end
   end
 
   migration MstNodes do
     # Have probably gotten some of this wrong and may need to change implementation
     create table(:mst_nodes) do
-      add(:cid, :string, primary_key: true, null: false)
-
-      add(:left, :string,
-        comment:
-          "CID link, optional: link to sub-tree Node on a lower level and with all keys sorting before keys at this node"
-      )
-
-      add(:parent_node_cid, :string)
-      add(:depth, :int, null: false)
+      add :cid, :string, primary_key: true, null: false
+      add :left, :string, comment: "CID link, optional: link to sub-tree Node on a lower level and with all keys sorting before keys at this node"
+      add :parent_node_cid, :string
+      add :depth, :int, null: false
     end
-
     create table(:tree_entries) do
-      # This is equivalent to record path
-      add(:tree_entry_key, :text, primary_key: true, null: false)
-      add(:parent_node_cid, :string, null: false)
-      # CID link to the record data (CBOR) for this entry
-      add(:value, :string, null: false)
-
-      # link to a sub-tree Node at a lower level which has keys sorting after this TreeEntry's key (to the "right"), but before the next TreeEntry's key in this Node (if any)
-      add(:right, :string)
+      add :tree_entry_key, :text, primary_key: true, null: false # This is equivalent to record path
+      add :parent_node_cid, :string, null: false
+      add :value, :string, null: false # CID link to the record data (CBOR) for this entry
+      add :right, :string # link to a sub-tree Node at a lower level which has keys sorting after this TreeEntry's key (to the "right"), but before the next TreeEntry's key in this Node (if any)
     end
   end
 
   migration SomeUsefulIndices do
     # Admittedly I might also be getting this wrong
-    create(index(:tree_entries, :parent_node_cid))
-    create(index(:mst_nodes, :parent_node_cid))
-    create(unique_index(:records, :record_cid))
-    create(index(:records, :collection))
-    create(unique_index(:tree_entries, :value))
-    create(index(:mst_nodes, :depth))
+    create index(:tree_entries, :parent_node_cid)
+    create index(:mst_nodes, :parent_node_cid)
+    create unique_index(:records, :record_cid)
+    create index(:records, :collection)
+    create unique_index(:tree_entries, :value)
+    create index(:mst_nodes, :depth)
   end
 
   def all, do: Enum.reverse(@migrations)

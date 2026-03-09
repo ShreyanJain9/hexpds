@@ -121,7 +121,7 @@ defmodule Hexpds.Http do
           end
       end
 
-    respond_with(conn, resp)
+      respond_with(conn, resp)
   end
 
   post "/xrpc/:method" do

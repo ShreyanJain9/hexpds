@@ -12,13 +12,11 @@ defmodule Hexpds.MST.Util do
   Serializes MST node entries into a CBOR binary with prefix compression.
   """
   @spec serialize_node_data([Node.t()], pid()) :: {:ok, binary()} | {:error, term()}
-  def serialize_node_data(entries, storage) do
-    keys =
-      Enum.map(entries, fn
-        %Node{type: :leaf, key: key} -> key
-        %Node{type: :internal} -> ""
-        %Hexpds.MST{} -> ""
-      end)
+  def serialize_node_data(entries, _storage) do
+    keys = Enum.map(entries, fn
+      %Node{type: :leaf, key: key} -> key
+      %Node{type: :internal} -> ""
+    end)
 
     common_prefix = longest_common_prefix(keys)
     prefix_length = String.length(common_prefix)
@@ -28,22 +26,13 @@ defmodule Hexpds.MST.Util do
         %Node{type: :internal, pointer: pointer} ->
           %{
             "p" => prefix_length,
+            "k" => nil,
+            "v" => nil,
             "t" => CID.to_string(pointer)
           }
-
-        %Hexpds.MST{pointer: pointer} when not is_nil(pointer) ->
-          %{
-            "p" => prefix_length,
-            "t" => CID.to_string(pointer)
-          }
-
-        %Hexpds.MST{} ->
-          # Handled externally usually when retrieving pointer, if empty tree
-          nil
 
         %Node{type: :leaf, key: key, value: %CID{} = value} ->
           suffix = remove_prefix(key, common_prefix)
-
           %{
             "p" => prefix_length,
             "k" => suffix,
@@ -51,7 +40,6 @@ defmodule Hexpds.MST.Util do
             "t" => nil
           }
       end)
-      |> Enum.reject(&is_nil/1)
 
     data_map = %{
       "prefix" => common_prefix,
@@ -70,10 +58,9 @@ defmodule Hexpds.MST.Util do
   Deserializes a CBOR binary into MST node entries with prefix decompression.
   """
   @spec deserialize_node_data(binary(), pid()) :: {:ok, [Node.t()]} | {:error, term()}
-  def deserialize_node_data(cbor, storage) do
+  def deserialize_node_data(cbor, _storage) do
     with {:ok, json_string} <- Internal.decode_dag_cbor(cbor),
-         {:ok, %{"prefix" => common_prefix, "entries" => serialized_entries}} <-
-           Jason.decode(json_string) do
+         {:ok, %{"prefix" => common_prefix, "entries" => serialized_entries}} <- Jason.decode(json_string) do
       reconstructed_entries =
         Enum.map(serialized_entries, fn entry ->
           cond do
@@ -88,7 +75,6 @@ defmodule Hexpds.MST.Util do
 
             is_binary(entry["k"]) and is_binary(entry["v"]) ->
               full_key = common_prefix <> entry["k"]
-
               with {:ok, value_cid} <- CID.from_string(entry["v"]) do
                 %Node{type: :leaf, key: full_key, value: value_cid}
               else
@@ -116,17 +102,13 @@ defmodule Hexpds.MST.Util do
   @spec layer_for_entries([Node.t()]) :: {:ok, non_neg_integer()} | {:error, term()}
   def layer_for_entries(entries) when is_list(entries) do
     case entries do
-      [] ->
-        {:ok, 0}
-
+      [] -> {:error, :no_entries}
       _ ->
         leading_zeros_list =
           entries
           |> Enum.map(fn
             %Node{type: :leaf, key: key} -> key
             %Node{type: :internal, pointer: pointer} -> CID.to_string(pointer)
-            %Hexpds.MST{pointer: pointer} when not is_nil(pointer) -> CID.to_string(pointer)
-            %Hexpds.MST{} -> ""
           end)
           |> Enum.map(&leading_zeros_on_hash/1)
           |> Enum.map(fn
@@ -200,12 +182,10 @@ defmodule Hexpds.MST.Util do
   @spec cid_for_entries([Node.t()], pid()) :: {:ok, CID.t()} | {:error, term()}
   def cid_for_entries(entries, _storage) do
     with {:ok, serialized} <- serialize_node_data(entries, nil),
-         {:ok, cid} <- CID.create_cid(:sha2_256, serialized, "dag-cbor") do
+         {:ok, cid} <- CID.create_cid(:sha256, serialized) do
       {:ok, cid}
     else
-      {:error, reason} ->
-        Logger.error("Error creating CID for entries: #{inspect(reason)}")
-        {:error, reason}
+      {:error, reason} -> {:error, reason}
     end
   end
 end

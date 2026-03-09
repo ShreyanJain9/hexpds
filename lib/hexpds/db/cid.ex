@@ -16,5 +16,5 @@ defmodule Ecto.Types.Cid do
     do:
       {:ok,
        term
-       |> Hexpds.Repo.Helpers.cid_string()}
+       |> Hexpds.Repo.Helpers.cid_string}
 end

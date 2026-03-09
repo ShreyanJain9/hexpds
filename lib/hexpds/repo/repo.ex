@@ -16,12 +16,12 @@ defmodule Hexpds.Repo do
         }
         |> Hexpds.User.Sqlite.insert!()
 
-      # Obviously MST and Commits stuff are missing here
+        # Obviously MST and Commits stuff are missing here
 
-      %{
-        uri: "at://#{did}/#{record.record_path}",
-        cid: record.record_cid
-      }
+        %{
+          uri: "at://#{did}/#{record.record_path}",
+          cid: record.record_cid
+        }
     end)
   end
 end

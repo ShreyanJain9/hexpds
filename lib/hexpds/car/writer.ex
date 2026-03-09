@@ -24,8 +24,7 @@ defmodule Hexpds.Car.Writer do
       iex> Hexpds.Car.Writer.put(car_writer, cid, serialized_data)
       :ok
   """
-  @spec put(car :: pid() | atom(), cid :: CID.t(), serialized_entries :: binary()) ::
-          :ok | {:error, term()}
+  @spec put(car :: pid() | atom(), cid :: CID.t(), serialized_entries :: binary()) :: :ok | {:error, term()}
   def put(car, %CID{} = cid, serialized_entries) when is_binary(serialized_entries) do
     # TODO
     GenServer.call(car, {:put, cid, serialized_entries})

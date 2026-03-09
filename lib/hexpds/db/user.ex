@@ -11,8 +11,7 @@ defmodule Hexpds.User do
     field(:did, :string)
     field(:handle, :string)
     field(:password_hash, :string)
-    # Why store as erlangterms? So that the type of key is automatically encoded with the key
-    field(:signing_key, Ecto.Type.ErlangTerm)
+    field(:signing_key, Ecto.Type.ErlangTerm) # Why store as erlangterms? So that the type of key is automatically encoded with the key
     field(:rotation_key, Ecto.Type.ErlangTerm)
     field(:data, :map)
   end
@@ -74,9 +73,7 @@ defmodule Hexpds.User do
 
   def setup_repo_for(%__MODULE__{did: did} = u) do
     File.mkdir_p!("./repos/#{did}")
-
-    Hexpds.User.Sqlite.exec(
-      u,
+    Hexpds.User.Sqlite.exec(u,
       fn ->
         Hexpds.User.Sqlite.Migrations.all()
         |> Hexpds.User.Sqlite.migrate()

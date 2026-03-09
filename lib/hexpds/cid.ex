@@ -789,11 +789,9 @@ defmodule Hexpds.CID do
   - `{:error, reason}` on failure.
   """
   @spec create_cid(atom(), binary(), Multicodec.multi_codec()) :: {:ok, t()} | {:error, term()}
-  def create_cid(hash_algorithm, data, codec \\ @v0_codec)
-      when is_atom(hash_algorithm) and is_binary(data) do
-    with digest <- :crypto.hash(:sha256, data),
-         {:ok, multihash} <- Multihash.encode(hash_algorithm, digest),
-         {:ok, cid} <- cid(multihash, codec, @current_version) do
+  def create_cid(hash_algorithm, data, codec \\ @v0_codec) when is_atom(hash_algorithm) and is_binary(data) do
+    with {:ok, multihash} <- Multihash.encode(hash_algorithm, data),
+        {:ok, cid} <- cid(multihash, codec, @current_version) do
       {:ok, cid}
     else
       {:error, reason} -> {:error, reason}
@@ -807,6 +805,7 @@ defmodule Hexpds.CID do
   def new(hash_algorithm, data) do
     create_cid(hash_algorithm, data)
   end
+
 
   defimpl String.Chars, for: CID do
     def to_string(cid), do: CID.encode!(cid, :base32_lower)
