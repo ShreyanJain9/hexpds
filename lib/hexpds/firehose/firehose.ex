@@ -12,5 +12,4 @@ defmodule Hexpds.Firehose do
 
   defp optional_join(map, nil), do: map
   defp optional_join(map1, map2), do: Map.merge(map1, map2)
-
 end

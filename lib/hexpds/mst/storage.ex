@@ -52,21 +52,23 @@ defmodule Hexpds.MST.Storage do
     cid_binaries = Enum.map(cids, & &1.multihash)
 
     Agent.get(__MODULE__, fn store ->
-      found = Enum.reduce(cid_binaries, %{}, fn cid, acc ->
-        case Map.get(store, cid) do
-          nil -> acc
-          data -> Map.put(acc, cid, data)
-        end
-      end)
+      found =
+        Enum.reduce(cid_binaries, %{}, fn cid, acc ->
+          case Map.get(store, cid) do
+            nil -> acc
+            data -> Map.put(acc, cid, data)
+          end
+        end)
 
       missing = cid_binaries -- Map.keys(found)
 
       %{
         blocks: found,
-        missing: Enum.map(missing, fn cid_bin ->
-          # Need to double-check CID version
-          %CID{version: 1, codec: "dag-cbor", multihash: cid_bin}
-        end)
+        missing:
+          Enum.map(missing, fn cid_bin ->
+            # Need to double-check CID version
+            %CID{version: 1, codec: "dag-cbor", multihash: cid_bin}
+          end)
       }
     end)
   end

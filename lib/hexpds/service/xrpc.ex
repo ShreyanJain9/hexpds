@@ -28,10 +28,10 @@ defmodule Hexpds.XRPC do
       case unquote(ctx) do
         %{user: %Hexpds.User{}, token_type: unquote(token_type)} ->
           unquote(block)
+
         _ ->
           {401, %{error: "Unauthorized", message: "Not authorized"}}
       end
     end
   end
-
 end

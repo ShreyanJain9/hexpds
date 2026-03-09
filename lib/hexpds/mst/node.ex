@@ -5,10 +5,14 @@ defmodule Hexpds.MST.Node do
 
   alias Hexpds.CID
 
-  defstruct type: :internal,  # `:internal` or `:leaf`
-            key: nil,         # Only for leaf nodes
-            value: nil,       # CID only for leaf nodes
-            pointer: nil      # CID for internal nodes
+  # `:internal` or `:leaf`
+  defstruct type: :internal,
+            # Only for leaf nodes
+            key: nil,
+            # CID only for leaf nodes
+            value: nil,
+            # CID for internal nodes
+            pointer: nil
 
   @type t :: %__MODULE__{
           type: :internal | :leaf,
