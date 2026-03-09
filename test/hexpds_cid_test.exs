@@ -185,6 +185,14 @@ defmodule CIDTest do
     end
   end
 
+  test "errors decoding CIDv0 with multibase prefix", %{multihash: multihash} do
+    # CIDv0: QmaozNR7DZHQK1ZcU9p7QdrshMvXqWK6gpu5rmrkPdT3L4
+    # With 'z' prefix (base58btc): zQmaozNR7DZHQK1ZcU9p7QdrshMvXqWK6gpu5rmrkPdT3L4
+    cid_string = "zQmaozNR7DZHQK1ZcU9p7QdrshMvXqWK6gpu5rmrkPdT3L4"
+    assert CID.decode(cid_string) == {:error, "CIDv0 CIDs may not be multibase encoded"}
+    assert CID.decode_cid(cid_string) == {:error, "CIDv0 CIDs may not be multibase encoded"}
+  end
+
   test "transparently encodes and decodes v1 CIDs for all Multibase encodings and Multicodec codecs",
        %{multihash: multihash} do
     Multicodec.codecs()
