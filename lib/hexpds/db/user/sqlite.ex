@@ -13,17 +13,21 @@ defmodule Hexpds.User.Sqlite do
     db
   end
 
-
   def migrate(migrations) do
     order_migrations =
       migrations
       |> Enum.with_index()
       |> Enum.map(fn {m, i} -> {i, m} end)
-    Ecto.Migrator.run(__MODULE__, order_migrations, :up, all: true, dynamic_repo: get_dynamic_repo())
+
+    Ecto.Migrator.run(__MODULE__, order_migrations, :up,
+      all: true,
+      dynamic_repo: get_dynamic_repo()
+    )
   end
 
   def exec(user, callback) do
     repo = get_for_user(user)
+
     try do
       put_dynamic_repo(repo)
       callback.()

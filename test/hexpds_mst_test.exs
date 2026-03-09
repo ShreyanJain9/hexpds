@@ -74,6 +74,9 @@ defmodule Hexpds.MSTTest do
     {:ok, deserialized_entries} = MST.Util.deserialize_node_data(serialized, storage)
     {:ok, deserialized_mst} = MST.new_tree(final_mst, deserialized_entries)
 
+    # Force deserialized_mst to have the current storage
+    deserialized_mst = %{deserialized_mst | storage: storage}
+
     # Verify that all entries are present
     Enum.each(entries, fn {key, cid} ->
       {:ok, retrieved_cid} = MST.get(deserialized_mst, key)

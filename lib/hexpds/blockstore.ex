@@ -8,8 +8,10 @@ defmodule Hexpds.BlocksTable do
   use Ecto.Schema
 
   schema "blocks" do
-    field(:block_cid, :string) # A CID
-    field(:block_value, :binary) # A Dag-CBOR blob
+    # A CID
+    field(:block_cid, :string)
+    # A Dag-CBOR blob
+    field(:block_value, :binary)
 
     timestamps()
   end
@@ -23,6 +25,7 @@ defmodule Hexpds.EctoBlockStore do
   @impl BlockStore
   def put_block(value) do
     cid = Hexpds.Repo.Helpers.term_to_dagcbor_cid(value)
+
     case get_block(cid) do
       {:error, :not_found} ->
         %BlocksTable{
@@ -30,7 +33,9 @@ defmodule Hexpds.EctoBlockStore do
           block_value: DagCBOR.encode!(value)
         }
         |> Hexpds.User.Sqlite.insert!()
-      anything_else -> anything_else
+
+      anything_else ->
+        anything_else
     end
   end
 
