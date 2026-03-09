@@ -599,8 +599,7 @@ defmodule Hexpds.CID do
   # possible v1 decoding
   defp do_decode(data) do
     with {:ok, {decoded_bin, multibase_codec}} <- Multibase.codec_decode(data),
-         # TODO: refactor - If the first decoded byte is 0x12, return an error. CIDv0 CIDs may not be multibase encoded and there will be no CIDv18 (0x12 = 18) to prevent ambiguity with decoded CIDv0s
-         false <- match?(<<0x12, _::binary>>, decoded_bin),
+         :ok <- validate_not_cidv0(decoded_bin),
          {:ok, cid} <- decode_cid_binary(decoded_bin) do
       {:ok, {cid, multibase_codec}}
     else
@@ -608,6 +607,9 @@ defmodule Hexpds.CID do
       _ -> {:error, "unable to decode CID string"}
     end
   end
+
+  defp validate_not_cidv0(<<0x12, _::binary>>), do: {:error, "CIDv0 CIDs may not be multibase encoded"}
+  defp validate_not_cidv0(_), do: :ok
 
   @spec decode_cid_binary(binary()) :: {:ok, t()} | {:error, term()}
   defp decode_cid_binary(cid_bin)
