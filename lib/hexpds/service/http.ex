@@ -151,19 +151,26 @@ defmodule Hexpds.Http do
 
   # Caching wouldn't be a bad idea
   def url_of(atproto_proxy) do
-    with [did, service] <- String.split(atproto_proxy, "#"),
-         label <- "##{service}",
-         {:ok, did_doc} <- Hexpds.Identity.get_did(did),
-         %{"service" => services} <- did_doc,
-         %{"serviceEndpoint" => "https://" <> endpoint} <-
-           services
-           |> Enum.find(fn
-             %{"id" => ^label} -> true
-             _ -> false
-           end) do
-      endpoint
-    else
-      err -> raise "Bad atproto-proxy header: #{inspect(err)}"
+    case :ets.lookup(:appview_url_cache, atproto_proxy) do
+      [{^atproto_proxy, endpoint}] ->
+        endpoint
+
+      [] ->
+        with [did, service] <- String.split(atproto_proxy, "#"),
+             label <- "##{service}",
+             {:ok, did_doc} <- Hexpds.Identity.get_did(did),
+             %{"service" => services} <- did_doc,
+             %{"serviceEndpoint" => "https://" <> endpoint} <-
+               services
+               |> Enum.find(fn
+                 %{"id" => ^label} -> true
+                 _ -> false
+               end) do
+          :ets.insert(:appview_url_cache, {atproto_proxy, endpoint})
+          endpoint
+        else
+          err -> raise "Bad atproto-proxy header: #{inspect(err)}"
+        end
     end
   end
 
