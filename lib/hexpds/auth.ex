@@ -28,9 +28,12 @@ defmodule Hexpds.Auth do
   def admin_auth("Basic " <> credentials) do
     with {:ok, creds} <- Base.decode64(credentials),
          ["admin", password] <- String.split(creds, ":") do
-      Application.get_env(:hexpds, :admin_password) == password
+      admin_password = Application.get_env(:hexpds, :admin_password) || ""
+      Plug.Crypto.secure_compare(admin_password, password)
     else
       _ -> false
     end
   end
+
+  def admin_auth(_), do: false
 end
